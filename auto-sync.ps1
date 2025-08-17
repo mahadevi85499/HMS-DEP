@@ -21,7 +21,7 @@ if ($status) {
     git commit -m $commitMessage
     
     # Push to GitHub
-    git push origin master
+    git push origin main
     
     Write-Host "$(Get-Date): Sync completed successfully!"
 } else {
@@ -29,9 +29,9 @@ if ($status) {
 }
 
 # Also push any existing commits that haven't been pushed
-$unpushed = git log origin/master..master --oneline
+$unpushed = git log origin/main..main --oneline
 if ($unpushed) {
     Write-Host "$(Get-Date): Pushing existing commits..."
-    git push origin master
+    git push origin main
     Write-Host "$(Get-Date): Existing commits pushed successfully!"
 }
