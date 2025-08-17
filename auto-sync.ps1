@@ -2,7 +2,7 @@
 # This script automatically commits and pushes changes to GitHub
 
 param(
-    [string]$ProjectPath = "C:\Users\mahad\OneDrive\Documents\web development\sede-1"
+    [string]$ProjectPath = "C:\Users\mahad\OneDrive\Documents\web development\sede-1-new"
 )
 
 # Change to project directory
