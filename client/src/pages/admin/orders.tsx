@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { collection, query, where, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+// Firebase imports removed
+// Firebase imports removed
 import TableStatusCard from "@/components/admin/table-status-card";
 import type { OrderEvent } from "@shared/schema";
 

@@ -6,8 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Gift, Star, Coins, Trophy, Phone } from "lucide-react";
-import { doc, setDoc, getDoc, updateDoc, increment } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+// Firebase imports removed
+// Firebase imports removed
 import { useToast } from "@/hooks/use-toast";
 import type { LoyaltyPoints } from "@shared/schema";
 

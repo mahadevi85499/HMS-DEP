@@ -66,13 +66,9 @@ export default function DashboardPage() {
   const activeTables = new Set(todayOrders.map(order => order.table)).size;
 
   function getItemPrice(itemId: string): number {
-    const prices: Record<string, number> = {
-      'paneer-tikka': 280,
-      'veg-samosa': 120,
-      'chicken-seekh': 320,
-      'garden-salad': 180,
-    };
-    return prices[itemId] || 0;
+    // Use actual menu item prices from database instead of hardcoded prices
+    const menuItem = menuItems.find((item: any) => item.id === itemId);
+    return menuItem ? parseFloat(menuItem.price) : 0;
   }
 
   // Delete menu item mutation

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { collection, query, where, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+// Firebase imports removed
+// Firebase imports removed
 import RequestItem from "@/components/admin/request-item";
 import type { ServiceRequestEvent } from "@shared/schema";
 

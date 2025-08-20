@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+// Firebase imports removed
+// Firebase imports removed
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { UserCheck, Droplets, Flame, Receipt, HelpCircle, CheckCircle } from "lucide-react";

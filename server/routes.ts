@@ -54,8 +54,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Orders API
   app.get("/api/orders", async (req, res) => {
     try {
+      const { status } = req.query;
       const orders = await storage.getOrders();
-      res.json(orders);
+      
+      // Filter by status if provided
+      const filteredOrders = status ? orders.filter(order => order.status === status) : orders;
+      
+      res.json(filteredOrders);
     } catch (error) {
       console.error("Error fetching orders:", error);
       res.status(500).json({ error: "Failed to fetch orders" });
@@ -85,6 +90,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating order:", error);
       res.status(500).json({ error: "Failed to update order" });
+    }
+  });
+
+  // Kitchen workflow endpoints
+  app.patch("/api/orders/:id/confirm-availability", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { itemsAvailability } = req.body;
+      const result = await storage.confirmOrderAvailability(id, itemsAvailability);
+      if (!result) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      res.json(result);
+    } catch (error) {
+      console.error("Error confirming order availability:", error);
+      res.status(500).json({ error: "Failed to confirm order availability" });
+    }
+  });
+
+  app.get("/api/orders/:id/availability", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const result = await storage.getOrderAvailability(id);
+      if (!result) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching order availability:", error);
+      res.status(500).json({ error: "Failed to fetch order availability" });
+    }
+  });
+
+  app.patch("/api/orders/:id/confirm-partial", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { replacementItems } = req.body;
+      const result = await storage.confirmPartialOrder(id, replacementItems);
+      if (!result) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      res.json(result);
+    } catch (error) {
+      console.error("Error confirming partial order:", error);
+      res.status(500).json({ error: "Failed to confirm partial order" });
+    }
+  });
+
+  app.patch("/api/orders/:id/cancel", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const result = await storage.cancelOrder(id);
+      if (!result) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      res.json(result);
+    } catch (error) {
+      console.error("Error cancelling order:", error);
+      res.status(500).json({ error: "Failed to cancel order" });
+    }
+  });
+
+  // Printer integration endpoint
+  app.post("/api/orders/:id/print", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const result = await storage.printOrder(id);
+      if (!result) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      res.json({ success: true, printedAt: new Date().toISOString() });
+    } catch (error) {
+      console.error("Error printing order:", error);
+      res.status(500).json({ error: "Failed to print order" });
     }
   });
 
@@ -136,17 +215,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/orders/:id", async (req, res) => {
-    try {
-      const orderId = req.params.id;
-      const updates = req.body;
-      const result = await storage.updateOrder(orderId, updates);
-      res.json(result);
-    } catch (error) {
-      console.error("Error updating order:", error);
-      res.status(500).json({ error: "Failed to update order" });
-    }
-  });
 
   // Reservations API
   app.get("/api/reservations", async (req, res) => {
@@ -192,27 +260,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Tables API
-  app.get("/api/tables", async (req, res) => {
+  app.patch("/api/service-requests/:id/complete", async (req, res) => {
     try {
-      const tables = await storage.getTables();
-      res.json(tables);
+      const { id } = req.params;
+      const result = await storage.completeServiceRequest(id);
+      res.json(result);
     } catch (error) {
-      console.error("Error fetching tables:", error);
-      res.status(500).json({ error: "Failed to fetch tables" });
+      console.error("Error completing service request:", error);
+      res.status(500).json({ error: "Failed to complete service request" });
     }
   });
 
-  app.post("/api/tables", async (req, res) => {
-    try {
-      const table = req.body;
-      const result = await storage.createTable(table);
-      res.json(result);
-    } catch (error) {
-      console.error("Error creating table:", error);
-      res.status(500).json({ error: "Failed to create table" });
-    }
-  });
 
   // Feedback API
   app.get("/api/feedback", async (req, res) => {

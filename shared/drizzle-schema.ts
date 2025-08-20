@@ -24,13 +24,19 @@ export const orders = pgTable('orders', {
   id: uuid('id').primaryKey().defaultRandom(),
   tableNumber: text('table_number'),
   customerName: text('customer_name'),
-  items: jsonb('items').notNull(), // Array of {menuItemId, quantity, price}
-  status: text('status').notNull().default('pending'), // pending, preparing, ready, completed
+  items: jsonb('items').notNull(), // Array of {menuItemId, quantity, price, isAvailable}
+  status: text('status').notNull().default('pending'), // pending, kitchen-review, availability-check, preparing, ready, completed
   totalAmount: decimal('total_amount', { precision: 10, scale: 2 }).notNull(),
+  availableAmount: decimal('available_amount', { precision: 10, scale: 2 }), // Amount for available items only
   orderType: text('order_type').notNull().default('dine-in'), // dine-in, takeout, delivery
   paymentMode: text('payment_mode'), // upi, cash, card
   scheduledTime: timestamp('scheduled_time'), // For order-ahead
   loyaltyPointsEarned: integer('loyalty_points_earned').default(0),
+  kitchenConfirmedAt: timestamp('kitchen_confirmed_at'), // When kitchen confirms availability
+  customerConfirmedAt: timestamp('customer_confirmed_at'), // When customer confirms partial order
+  unavailableItems: jsonb('unavailable_items'), // Array of unavailable items for customer notification
+  needsPrinting: boolean('needs_printing').default(false), // Flag for printer integration
+  printedAt: timestamp('printed_at'), // When order was printed
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
 });
@@ -65,7 +71,7 @@ export const tables = pgTable('tables', {
 export const serviceRequests = pgTable('service_requests', {
   id: uuid('id').primaryKey().defaultRandom(),
   tableNumber: integer('table_number').notNull(),
-  requestType: text('request_type').notNull(), // staff, water, hot-water, cleaning
+  requestType: text('request_type').notNull(), // staff, water, hot-water, cleaning, bill
   status: text('status').notNull().default('pending'), // pending, completed
   createdAt: timestamp('created_at').defaultNow(),
   completedAt: timestamp('completed_at'),

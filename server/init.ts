@@ -27,8 +27,10 @@ for (const path of envPaths) {
 }
 
 // Set up Supabase environment variables
-// Hardcode the password for development purposes
-process.env.SUPABASE_DB_PASSWORD = process.env.SUPABASE_DB_PASSWORD || 'uday85499';
+// Use environment variables only - no hardcoded credentials
+if (!process.env.SUPABASE_DB_PASSWORD) {
+  console.warn('⚠️ SUPABASE_DB_PASSWORD not found in environment variables');
+}
 
 if (process.env.SUPABASE_DB_PASSWORD) {
   // Explicitly set DATABASE_URL for Supabase connection

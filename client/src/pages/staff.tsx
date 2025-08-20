@@ -19,12 +19,17 @@ export default function StaffPanel() {
     order.status === 'pending' || order.status === 'preparing'
   );
 
-  // Fetch service requests (placeholder for now)
-  const { data: serviceRequests = [] } = useQuery<any[]>({
+  // Fetch service requests
+  const { data: allServiceRequests = [] } = useQuery<any[]>({
     queryKey: ['/api/service-requests'],
     refetchInterval: 5000,
-    retry: false, // Don't retry if endpoint doesn't exist yet
+    retry: false,
   });
+
+  // Filter only pending service requests for staff
+  const serviceRequests = allServiceRequests.filter(request => 
+    request.status === 'pending'
+  );
 
   return (
     <div className="min-h-screen bg-primary-dark">

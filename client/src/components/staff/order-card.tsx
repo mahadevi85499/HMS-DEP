@@ -4,8 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
+import type { Order } from "@shared/drizzle-schema";
+
 interface OrderCardProps {
-  order: any; // Using any for now since the order structure from API is different
+  order: Order;
 }
 
 export default function OrderCard({ order }: OrderCardProps) {
@@ -57,10 +59,10 @@ export default function OrderCard({ order }: OrderCardProps) {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 bg-accent-orange rounded-full flex items-center justify-center">
-              <span className="font-bold text-white">{order.table}</span>
+              <span className="font-bold text-white">{order.tableNumber}</span>
             </div>
             <div>
-              <h3 className="font-bold">Table {order.table}</h3>
+              <h3 className="font-bold">Table {order.tableNumber}</h3>
               <p className="text-gray-400 text-sm">{getTimeAgo()}</p>
             </div>
           </div>
@@ -72,7 +74,7 @@ export default function OrderCard({ order }: OrderCardProps) {
         <div className="mb-4">
           <h4 className="font-medium mb-2">Order Items:</h4>
           <ul className="space-y-1">
-            {order.items.map((item: any, index: number) => (
+            {(order.items as any[]).map((item: any, index: number) => (
               <li key={index} className="flex justify-between">
                 <span>
                   {item.quantity}x {item.name}

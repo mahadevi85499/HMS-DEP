@@ -1,10 +1,8 @@
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { UserCheck, Droplets, Flame, Fan, Receipt } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import type { InsertServiceRequestEvent, InsertBillingRequestEvent } from "@shared/schema";
+import type { InsertServiceRequest } from "@shared/schema";
 
 interface ServiceRequestsProps {
   tableNumber: number;
@@ -16,14 +14,22 @@ export default function ServiceRequests({ tableNumber, onRequestSent }: ServiceR
 
   const sendServiceRequest = async (requestType: "staff" | "water" | "hot-water" | "cleaning") => {
     try {
-      const request: InsertServiceRequestEvent = {
-        type: "service-request",
-        table: tableNumber,
-        request: requestType,
-        timestamp: serverTimestamp()
+      const request: InsertServiceRequest = {
+        tableNumber: tableNumber,
+        requestType: requestType
       };
 
-      await addDoc(collection(db, "events"), request);
+      const response = await fetch('/api/service-requests', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(request),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to send service request');
+      }
       
       toast({
         title: "Request sent!",
@@ -46,13 +52,23 @@ export default function ServiceRequests({ tableNumber, onRequestSent }: ServiceR
 
   const requestBill = async () => {
     try {
-      const request: InsertBillingRequestEvent = {
-        type: "billing-request",
-        table: tableNumber,
-        timestamp: serverTimestamp()
+      // Use the same API but with a different request type
+      const request: InsertServiceRequest = {
+        tableNumber: tableNumber,
+        requestType: "bill"
       };
 
-      await addDoc(collection(db, "events"), request);
+      const response = await fetch('/api/service-requests', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(request),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to send bill request');
+      }
       
       toast({
         title: "Bill requested!",
